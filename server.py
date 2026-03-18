@@ -6,7 +6,9 @@ import sys, os, json, random, datetime, socket
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
-ORSQL_HOST = "localhost"
+#ORSQL_HOST = "localhost"
+# אם המשתנה קיים ב-Railway הוא יקח אותו, אם לא (במחשב שלך) הוא יקח localhost
+ORSQL_HOST = os.getenv("ORSQL_HOST", "localhost")
 ORSQL_PORT = 5555
 
 def run_sql(query):
@@ -507,6 +509,7 @@ class FC26Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    import os
     print("=" * 55)
     print("  FC26 Pack Opener  —  OR-SQL Backend")
     print("=" * 55)
@@ -515,8 +518,11 @@ if __name__ == "__main__":
     print("    python3 C:\\Users\\or\\Desktop\\or-sql\\db\\server.py")
     print()
     setup_db()
-    server = HTTPServer(("localhost", 8765), FC26Handler)
-    print(f"[SERVER] http://localhost:8765  <-- open this in browser")
+    port = int(os.environ.get("PORT", 8765))
+    server = HTTPServer(("0.0.0.0", port), FC26Handler)
+    #server = HTTPServer(("localhost", 8765), FC26Handler)
+    print(f"Server started on port {port}")
+    #print(f"[SERVER] http://localhost:8765  <-- open this in browser")
     print(f"[Ctrl+C to stop]\n")
     try:
         server.serve_forever()
